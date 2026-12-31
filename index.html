@@ -1,0 +1,384 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Result Management System</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2ff;
+            padding: 20px;
+            margin: 0;
+        }
+
+        .container {
+            max-width: 550px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #cccccc;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1d4ed8;
+            font-size: 27px;
+        }
+
+        h2 {
+            text-align: center;
+            color: #1e40af;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin-top: 7px;
+            box-sizing: border-box;
+            font-size: 16px;
+            border: 1px solid #aaa;
+            border-radius: 7px;
+        }
+
+        button {
+            width: 100%;
+            padding: 13px;
+            margin-top: 15px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            background: #2563eb;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        .reset {
+            background: #64748b;
+        }
+
+        .print {
+            background: #15803d;
+        }
+
+        #result {
+            margin-top: 25px;
+        }
+
+        .marksheet {
+            border: 2px solid #2563eb;
+            border-radius: 10px;
+            padding: 15px;
+        }
+
+        .details {
+            line-height: 2;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            border: 1px solid #aaa;
+            padding: 10px 5px;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        th {
+            background: #dbeafe;
+        }
+
+        .pass {
+            color: green;
+            font-weight: bold;
+        }
+
+        .fail {
+            color: red;
+            font-weight: bold;
+        }
+
+        .summary {
+            margin-top: 20px;
+            line-height: 2;
+            font-size: 17px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 20px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .container {
+                box-shadow: none;
+                max-width: 100%;
+                padding: 10px;
+            }
+
+            .form-section, .print {
+                display: none !important;
+            }
+
+            .marksheet {
+                border: 2px solid black;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="form-section">
+
+        <h1>Student Result System</h1>
+
+        <label>School / College Name</label>
+        <input type="text" id="college"
+               placeholder="Enter institution name">
+
+        <label>Student Name</label>
+        <input type="text" id="name"
+               placeholder="Enter student name">
+
+        <label>Register Number</label>
+        <input type="text" id="reg"
+               placeholder="Enter register number">
+
+        <label>English</label>
+        <input type="number" id="s1"
+               min="0" max="100" placeholder="Enter marks">
+
+        <label>Mathematics</label>
+        <input type="number" id="s2"
+               min="0" max="100" placeholder="Enter marks">
+
+        <label>Physics</label>
+        <input type="number" id="s3"
+               min="0" max="100" placeholder="Enter marks">
+
+        <label>Chemistry</label>
+        <input type="number" id="s4"
+               min="0" max="100" placeholder="Enter marks">
+
+        <label>Computer Science</label>
+        <input type="number" id="s5"
+               min="0" max="100" placeholder="Enter marks">
+
+        <button onclick="calculate()">
+            Calculate Result
+        </button>
+
+        <button class="reset" onclick="resetForm()">
+            Reset
+        </button>
+
+    </div>
+
+    <div id="result"></div>
+
+    <button class="print" id="printButton"
+            onclick="window.print()" hidden>
+        Print / Save Marksheet as PDF
+    </button>
+
+    <div class="footer">
+        Student Result Management System
+    </div>
+
+</div>
+
+<script>
+
+function calculate() {
+
+    let college = document.getElementById("college").value.trim();
+    let name = document.getElementById("name").value.trim();
+    let reg = document.getElementById("reg").value.trim();
+
+    let subjects = [
+        "English",
+        "Mathematics",
+        "Physics",
+        "Chemistry",
+        "Computer Science"
+    ];
+
+    let ids = ["s1", "s2", "s3", "s4", "s5"];
+
+    let marks = [];
+
+    if (!college || !name || !reg) {
+        alert("Please enter all student details.");
+        return;
+    }
+
+    for (let id of ids) {
+
+        let value = document.getElementById(id).value;
+
+        if (value === "" || Number(value) < 0 ||
+            Number(value) > 100) {
+
+            alert("Enter valid marks between 0 and 100.");
+            return;
+        }
+
+        marks.push(Number(value));
+    }
+
+    let total = marks.reduce((a, b) => a + b, 0);
+
+    let average = total / subjects.length;
+
+    let pass = marks.every(mark => mark >= 35);
+
+    let grade = "F";
+
+    if (pass) {
+
+        if (average >= 90) grade = "A+";
+        else if (average >= 80) grade = "A";
+        else if (average >= 70) grade = "B";
+        else if (average >= 60) grade = "C";
+        else if (average >= 50) grade = "D";
+        else grade = "E";
+
+    }
+
+    let status = pass ? "PASS" : "FAIL";
+
+    let date = new Date().toLocaleDateString();
+
+    let rows = "";
+
+    for (let i = 0; i < subjects.length; i++) {
+
+        let subjectStatus = marks[i] >= 35 ? "PASS" : "FAIL";
+
+        rows += `
+            <tr>
+                <td>${subjects[i]}</td>
+                <td>${marks[i]}</td>
+                <td class="${subjectStatus === 'PASS' ? 'pass' : 'fail'}">
+                    ${subjectStatus}
+                </td>
+            </tr>
+        `;
+    }
+
+    document.getElementById("result").innerHTML = `
+        <div class="marksheet">
+
+            <h2>${escapeHTML(college)}</h2>
+
+            <h2>STUDENT MARKSHEET</h2>
+
+            <div class="details">
+                <b>Student Name:</b> ${escapeHTML(name)}<br>
+                <b>Register Number:</b> ${escapeHTML(reg)}<br>
+                <b>Date:</b> ${date}
+            </div>
+
+            <table>
+                <tr>
+                    <th>Subject</th>
+                    <th>Marks</th>
+                    <th>Result</th>
+                </tr>
+
+                ${rows}
+
+            </table>
+
+            <div class="summary">
+
+                <b>Total Marks:</b> ${total} / 500<br>
+
+                <b>Average:</b> ${average.toFixed(2)}<br>
+
+                <b>Grade:</b> ${grade}<br>
+
+                <b>Final Result:</b>
+                <span class="${pass ? 'pass' : 'fail'}">
+                    ${status}
+                </span>
+
+            </div>
+
+            <p style="text-align:center; margin-top:30px;">
+                ______________________<br>
+                Authorized Signature
+            </p>
+
+        </div>
+    `;
+
+    document.getElementById("printButton").hidden = false;
+
+}
+
+function escapeHTML(value) {
+
+    return value.replace(/[&<>"']/g, function(char) {
+        return {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        }[char];
+    });
+
+}
+
+function resetForm() {
+
+    let ids = [
+        "college", "name", "reg",
+        "s1", "s2", "s3", "s4", "s5"
+    ];
+
+    for (let id of ids) {
+        document.getElementById(id).value = "";
+    }
+
+    document.getElementById("result").innerHTML = "";
+
+    document.getElementById("printButton").hidden = true;
+
+}
+
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+
